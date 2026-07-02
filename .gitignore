@@ -1,0 +1,19 @@
+# dependencies
+/node_modules
+
+# next.js
+/.next
+/out
+/build
+
+# local booking data (dev only)
+/data/bookings.json
+
+# env files (keep .env.example committed)
+.env
+.env.local
+.env.*.local
+
+# misc
+*.log
+.DS_Store
