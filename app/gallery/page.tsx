@@ -1,4 +1,6 @@
-export const metadata = { title: 'Gallery · Sharp & Co.' };
+'use client';
+
+import { useI18n } from '../components/LanguageProvider';
 
 const IMG_IDS = [
   '1599351431202-1e0f0137899a', '1503951914875-452162b0f3f1', '1585747860715-2ba37e788b70',
@@ -7,13 +9,15 @@ const IMG_IDS = [
 ];
 
 export default function Gallery() {
+  const { t } = useI18n();
+
   return (
     <>
       <section className="page-hero">
         <div className="container">
-          <p className="eyebrow">Our work</p>
-          <h1>Gallery</h1>
-          <p>A look inside the shop and some of our favourite cuts.</p>
+          <p className="eyebrow">{t.gallery.eyebrow}</p>
+          <h1>{t.gallery.title}</h1>
+          <p>{t.gallery.lead}</p>
         </div>
       </section>
 
@@ -25,7 +29,7 @@ export default function Gallery() {
               <img
                 key={id}
                 src={`https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=500&q=80`}
-                alt="Barbershop"
+                alt="guybarber"
                 loading="lazy"
               />
             ))}

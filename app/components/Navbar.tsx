@@ -3,30 +3,33 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
-
-const LINKS = [
-  { href: '/', label: 'Home' },
-  { href: '/about', label: 'About' },
-  { href: '/services', label: 'Services' },
-  { href: '/gallery', label: 'Gallery' },
-  { href: '/contact', label: 'Contact' },
-];
+import { useI18n } from './LanguageProvider';
+import { LANGS } from '@/lib/i18n';
 
 export default function Navbar() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const { lang, setLang, t } = useI18n();
+
+  const links = [
+    { href: '/', label: t.nav.home },
+    { href: '/about', label: t.nav.about },
+    { href: '/services', label: t.nav.services },
+    { href: '/gallery', label: t.nav.gallery },
+    { href: '/contact', label: t.nav.contact },
+  ];
 
   return (
     <header className="site-header">
       <div className="container nav">
         <Link href="/" className="brand">
-          Sharp<span>&amp;</span>Co.
+          guy<span>barber</span>
         </Link>
         <button className="nav-toggle" aria-label="Menu" onClick={() => setOpen((o) => !o)}>
           &#9776;
         </button>
         <ul className={`nav-links${open ? ' open' : ''}`}>
-          {LINKS.map((l) => (
+          {links.map((l) => (
             <li key={l.href}>
               <Link
                 href={l.href}
@@ -38,8 +41,21 @@ export default function Navbar() {
             </li>
           ))}
           <li>
+            <div className="lang-switch" role="group" aria-label="Language">
+              {LANGS.map((l) => (
+                <button
+                  key={l.code}
+                  className={`lang-btn${lang === l.code ? ' active' : ''}`}
+                  onClick={() => setLang(l.code)}
+                >
+                  {l.label}
+                </button>
+              ))}
+            </div>
+          </li>
+          <li>
             <Link href="/booking" className="btn btn-primary" onClick={() => setOpen(false)}>
-              Book Now
+              {t.nav.book}
             </Link>
           </li>
         </ul>

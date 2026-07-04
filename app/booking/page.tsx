@@ -3,11 +3,15 @@
 import Link from 'next/link';
 import { useEffect, useState, useCallback } from 'react';
 import { SERVICES, BARBERS, TIME_SLOTS, money, getService, getBarber } from '@/lib/data';
+import { useI18n } from '../components/LanguageProvider';
+import { IconCheck } from '../components/Icons';
 import type { Booking } from '@/lib/types';
 
 const today = () => new Date().toISOString().split('T')[0];
 
 export default function BookingPage() {
+  const { lang, t } = useI18n();
+
   const [serviceId, setServiceId] = useState('');
   const [barberId, setBarberId] = useState('any');
   const [date, setDate] = useState(today());
@@ -36,7 +40,6 @@ export default function BookingPage() {
     loadAvailability();
   }, [loadAvailability]);
 
-  // Deselect a time that has become unavailable
   useEffect(() => {
     if (time && taken.includes(time)) setTime('');
   }, [taken, time]);
@@ -47,9 +50,9 @@ export default function BookingPage() {
     e.preventDefault();
     setNotice(null);
 
-    if (!serviceId) return setNotice({ msg: 'Please choose a service.', type: 'info' });
-    if (!time) return setNotice({ msg: 'Please pick a time slot.', type: 'info' });
-    if (!name.trim() || !phone.trim()) return setNotice({ msg: 'Please enter your name and phone number.', type: 'info' });
+    if (!serviceId) return setNotice({ msg: t.booking.needService, type: 'info' });
+    if (!time) return setNotice({ msg: t.booking.needTime, type: 'info' });
+    if (!name.trim() || !phone.trim()) return setNotice({ msg: t.booking.needContact, type: 'info' });
 
     setSubmitting(true);
     try {
@@ -60,14 +63,14 @@ export default function BookingPage() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setNotice({ msg: data.error || 'Something went wrong.', type: 'err' });
+        setNotice({ msg: data.error || t.booking.networkError, type: 'err' });
         loadAvailability();
       } else {
         setConfirmed(data as Booking);
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     } catch {
-      setNotice({ msg: 'Network error. Please try again.', type: 'err' });
+      setNotice({ msg: t.booking.networkError, type: 'err' });
     } finally {
       setSubmitting(false);
     }
@@ -75,26 +78,34 @@ export default function BookingPage() {
 
   if (confirmed) {
     const svc = getService(confirmed.serviceId);
+    const bookedAt = new Date(confirmed.createdAt).toLocaleString(
+      lang === 'th' ? 'th-TH' : lang === 'zh' ? 'zh-CN' : 'en-GB',
+      { dateStyle: 'medium', timeStyle: 'short' }
+    );
     return (
       <>
         <section className="page-hero">
           <div className="container">
-            <p className="eyebrow">Reserve your chair</p>
-            <h1>Book an Appointment</h1>
+            <p className="eyebrow">{t.booking.eyebrow}</p>
+            <h1>{t.booking.title}</h1>
           </div>
         </section>
         <section className="section">
           <div className="container">
             <div className="card text-center" style={{ maxWidth: 560, margin: '0 auto' }}>
-              <div className="icon" style={{ fontSize: '2.6rem' }}>✅</div>
-              <h2 className="section-title" style={{ marginBottom: 8 }}>Booking Confirmed!</h2>
-              <p className="muted">Your reference number is <strong className="gold">{confirmed.id}</strong></p>
+              <div className="icon-gold" style={{ justifyContent: 'center', width: '100%' }}><IconCheck /></div>
+              <h2 className="section-title" style={{ marginBottom: 8 }}>{t.booking.confirmedTitle}</h2>
+              <p className="muted">{t.booking.refIs} <strong className="gold">{confirmed.id}</strong></p>
               <p className="muted mt-2">
-                {svc?.name} with {confirmed.barberName} on {confirmed.date} at {confirmed.time}.
+                {svc ? svc.name[lang] : confirmed.serviceName} {t.booking.withB} {confirmed.barberName} · {confirmed.date} · {confirmed.time}
               </p>
-              <p className="muted mt-2" style={{ fontSize: '.85rem' }}>Status: pending — we&apos;ll confirm shortly. See you soon!</p>
+              <p className="muted" style={{ fontSize: '.85rem', marginTop: 6 }}>
+                {t.booking.bookedAt}: {bookedAt}
+              </p>
+              <p className="muted mt-2" style={{ fontSize: '.85rem' }}>{t.booking.pendingNote}</p>
+              <p className="muted" style={{ fontSize: '.85rem' }}>{t.booking.smsNote}</p>
               <div className="mt-2" style={{ display: 'flex', gap: 12, justifyContent: 'center' }}>
-                <Link href="/" className="btn btn-ghost">Back to Home</Link>
+                <Link href="/" className="btn btn-ghost">{t.booking.backHome}</Link>
                 <button
                   className="btn btn-primary"
                   onClick={() => {
@@ -102,7 +113,7 @@ export default function BookingPage() {
                     setServiceId(''); setTime(''); setName(''); setPhone(''); setEmail('');
                   }}
                 >
-                  Book Another
+                  {t.booking.bookAnother}
                 </button>
               </div>
             </div>
@@ -116,9 +127,9 @@ export default function BookingPage() {
     <>
       <section className="page-hero">
         <div className="container">
-          <p className="eyebrow">Reserve your chair</p>
-          <h1>Book an Appointment</h1>
-          <p>Choose a service, your barber, and a time that works for you.</p>
+          <p className="eyebrow">{t.booking.eyebrow}</p>
+          <h1>{t.booking.title}</h1>
+          <p>{t.booking.lead}</p>
         </div>
       </section>
 
@@ -132,14 +143,14 @@ export default function BookingPage() {
             {/* Left: choices */}
             <div className="form-grid">
               <div>
-                <div className="step-label">Step 1 · Service</div>
+                <div className="step-label">{t.booking.step1}</div>
                 <div className="field">
-                  <label>Choose a service</label>
+                  <label>{t.booking.chooseService}</label>
                   <select value={serviceId} onChange={(e) => setServiceId(e.target.value)}>
-                    <option value="">Select a service…</option>
+                    <option value="">{t.booking.selectService}</option>
                     {SERVICES.map((s) => (
                       <option key={s.id} value={s.id}>
-                        {s.name} — {money(s.price)} ({s.duration} min)
+                        {s.name[lang]} — {money(s.price)} ({s.duration} {t.services.min})
                       </option>
                     ))}
                   </select>
@@ -147,21 +158,23 @@ export default function BookingPage() {
               </div>
 
               <div>
-                <div className="step-label">Step 2 · Barber</div>
+                <div className="step-label">{t.booking.step2}</div>
                 <div className="field">
-                  <label>Choose your barber</label>
+                  <label>{t.booking.chooseBarber}</label>
                   <select value={barberId} onChange={(e) => setBarberId(e.target.value)}>
                     {BARBERS.map((b) => (
-                      <option key={b.id} value={b.id}>{b.name}</option>
+                      <option key={b.id} value={b.id}>
+                        {b.id === 'any' ? b.role[lang] : `${b.name} · ${b.role[lang]}`}
+                      </option>
                     ))}
                   </select>
                 </div>
               </div>
 
               <div>
-                <div className="step-label">Step 3 · Date &amp; Time</div>
+                <div className="step-label">{t.booking.step3}</div>
                 <div className="field" style={{ marginBottom: 16 }}>
-                  <label>Date</label>
+                  <label>{t.booking.date}</label>
                   <input
                     type="date"
                     value={date}
@@ -170,18 +183,18 @@ export default function BookingPage() {
                   />
                 </div>
                 <label style={{ fontSize: '.85rem', color: 'var(--muted)', display: 'block', marginBottom: 10 }}>
-                  Available times
+                  {t.booking.availableTimes}
                 </label>
                 <div className="slots">
-                  {TIME_SLOTS.map((t) => {
-                    const isTaken = taken.includes(t);
+                  {TIME_SLOTS.map((ts) => {
+                    const isTaken = taken.includes(ts);
                     return (
                       <div
-                        key={t}
-                        className={`slot${isTaken ? ' taken' : ''}${time === t ? ' selected' : ''}`}
-                        onClick={() => !isTaken && setTime(t)}
+                        key={ts}
+                        className={`slot${isTaken ? ' taken' : ''}${time === ts ? ' selected' : ''}`}
+                        onClick={() => !isTaken && setTime(ts)}
                       >
-                        {t}
+                        {ts}
                       </div>
                     );
                   })}
@@ -189,28 +202,29 @@ export default function BookingPage() {
               </div>
 
               <div>
-                <div className="step-label">Step 4 · Your Details</div>
+                <div className="step-label">{t.booking.step4}</div>
                 <div className="form-grid">
-                  <div className="field"><label>Full name</label><input type="text" placeholder="John Doe" value={name} onChange={(e) => setName(e.target.value)} /></div>
-                  <div className="field"><label>Phone</label><input type="tel" placeholder="08x-xxx-xxxx" value={phone} onChange={(e) => setPhone(e.target.value)} /></div>
-                  <div className="field"><label>Email (optional)</label><input type="email" placeholder="you@email.com" value={email} onChange={(e) => setEmail(e.target.value)} /></div>
+                  <div className="field"><label>{t.booking.fullName}</label><input type="text" value={name} onChange={(e) => setName(e.target.value)} /></div>
+                  <div className="field"><label>{t.booking.phone}</label><input type="tel" placeholder="08x-xxx-xxxx" value={phone} onChange={(e) => setPhone(e.target.value)} /></div>
+                  <div className="field"><label>{t.booking.emailOpt}</label><input type="email" value={email} onChange={(e) => setEmail(e.target.value)} /></div>
                 </div>
               </div>
             </div>
 
             {/* Right: summary */}
             <div className="card summary">
-              <h3 style={{ marginBottom: 16 }}>Booking Summary</h3>
-              <div className="summary-row"><span>Service</span><span>{service?.name || '—'}</span></div>
-              <div className="summary-row"><span>Barber</span><span>{getBarber(barberId)?.name || '—'}</span></div>
-              <div className="summary-row"><span>Date</span><span>{date || '—'}</span></div>
-              <div className="summary-row"><span>Time</span><span>{time || '—'}</span></div>
-              <div className="summary-row summary-total"><span style={{ color: 'var(--muted)' }}>Total</span><span>{service ? money(service.price) : '฿0'}</span></div>
+              <h3 style={{ marginBottom: 16 }}>{t.booking.summary}</h3>
+              <div className="summary-row"><span>{t.booking.service}</span><span>{service ? service.name[lang] : '—'}</span></div>
+              <div className="summary-row"><span>{t.booking.barber}</span><span>{getBarber(barberId)?.name || '—'}</span></div>
+              <div className="summary-row"><span>{t.booking.date}</span><span>{date || '—'}</span></div>
+              <div className="summary-row"><span>{t.booking.time}</span><span>{time || '—'}</span></div>
+              <div className="summary-row summary-total"><span style={{ color: 'var(--muted)' }}>{t.booking.total}</span><span>{service ? money(service.price) : '฿0'}</span></div>
               <button type="submit" className="btn btn-primary btn-block mt-2" disabled={submitting}>
-                {submitting ? 'Booking…' : 'Confirm Booking'}
+                {submitting ? t.booking.booking : t.booking.confirm}
               </button>
               {notice && <div className={`notice notice-${notice.type}`}>{notice.msg}</div>}
-              <p className="muted mt-2" style={{ fontSize: '.8rem', textAlign: 'center' }}>No payment required now. Pay in shop.</p>
+              <p className="muted mt-2" style={{ fontSize: '.8rem', textAlign: 'center' }}>{t.booking.payInShop}</p>
+              <p className="muted" style={{ fontSize: '.8rem', textAlign: 'center' }}>{t.booking.smsNote}</p>
             </div>
           </form>
         </div>

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { addBooking, readBookings, takenSlots } from '@/lib/store';
 import { getService, getBarber } from '@/lib/data';
 import { isAdmin } from '@/lib/auth';
+import { sendSMS, confirmationMessage } from '@/lib/sms';
 import type { Booking } from '@/lib/types';
 
 // GET /api/bookings — admin only: list all bookings
@@ -43,7 +44,7 @@ export async function POST(req: NextRequest) {
     phone: String(phone).trim(),
     email: String(email || '').trim(),
     serviceId: service.id,
-    serviceName: service.name,
+    serviceName: service.name.en,
     price: service.price,
     barberId: barber.id,
     barberName: barber.name,
@@ -51,8 +52,13 @@ export async function POST(req: NextRequest) {
     time,
     status: 'pending',
     createdAt: new Date().toISOString(),
+    reminderSent: false,
   };
 
   await addBooking(booking);
+
+  // Confirmation SMS — never blocks the booking if SMS fails/unconfigured
+  sendSMS(booking.phone, confirmationMessage(booking)).catch(() => {});
+
   return NextResponse.json(booking, { status: 201 });
 }

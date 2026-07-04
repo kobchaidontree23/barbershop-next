@@ -13,5 +13,6 @@ export interface Booking {
   date: string; // YYYY-MM-DD
   time: string; // HH:MM
   status: BookingStatus;
-  createdAt: string;
+  createdAt: string; // ISO timestamp of when the customer booked
+  reminderSent?: boolean; // day-of SMS reminder already sent
 }

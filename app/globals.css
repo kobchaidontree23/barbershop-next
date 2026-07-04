@@ -22,7 +22,7 @@
 html { scroll-behavior: smooth; }
 
 body {
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-family: 'Inter', 'Noto Sans Thai', system-ui, -apple-system, sans-serif;
   background: var(--bg);
   color: var(--text);
   line-height: 1.6;
@@ -74,6 +74,24 @@ img { max-width: 100%; display: block; }
 .nav-links a { color: var(--muted); font-size: .93rem; font-weight: 500; transition: color .2s; }
 .nav-links a:hover, .nav-links a.active { color: var(--text); }
 .nav-toggle { display: none; background: none; border: 0; color: var(--text); font-size: 1.6rem; cursor: pointer; }
+
+/* Language switcher */
+.lang-switch { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+.lang-btn {
+  background: none; border: 0; color: var(--muted); padding: 7px 13px;
+  font-size: .82rem; font-weight: 600; cursor: pointer; font-family: inherit; transition: .15s;
+}
+.lang-btn + .lang-btn { border-left: 1px solid var(--line); }
+.lang-btn:hover { color: var(--text); }
+.lang-btn.active { background: var(--gold); color: #17130a; }
+
+/* Icon accent used in cards / info rows */
+.icon-gold { color: var(--gold); display: inline-flex; margin-bottom: 12px; }
+.info-row .icon-gold { margin-bottom: 0; margin-top: 2px; }
+
+/* Barber card details */
+.barber-meta { margin-top: 10px; font-size: .84rem; color: var(--muted); }
+.barber-meta strong { color: var(--gold-soft); font-weight: 600; }
 
 /* Hero */
 .hero {

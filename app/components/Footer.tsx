@@ -1,33 +1,39 @@
+'use client';
+
 import Link from 'next/link';
 import { SHOP } from '@/lib/data';
+import { useI18n } from './LanguageProvider';
 
 export default function Footer() {
+  const { lang, t } = useI18n();
   const year = new Date().getFullYear();
+
   return (
     <footer className="site-footer">
       <div className="container">
         <div className="footer-grid">
           <div>
             <div className="brand" style={{ marginBottom: 12 }}>
-              Sharp<span>&amp;</span>Co.
+              guy<span>barber</span>
             </div>
-            <p>Classic cuts and modern style in the heart of Bangkok. Walk-ins welcome, bookings preferred.</p>
+            <p>{t.footer.blurb}</p>
           </div>
           <div>
-            <h4>Explore</h4>
-            <Link href="/about">About</Link>
-            <Link href="/services">Services</Link>
-            <Link href="/gallery">Gallery</Link>
-            <Link href="/booking">Book Now</Link>
+            <h4>{t.footer.explore}</h4>
+            <Link href="/about">{t.nav.about}</Link>
+            <Link href="/services">{t.nav.services}</Link>
+            <Link href="/gallery">{t.nav.gallery}</Link>
+            <Link href="/booking">{t.nav.book}</Link>
           </div>
           <div>
-            <h4>Visit</h4>
-            <p>{SHOP.address}</p>
+            <h4>{t.footer.visit}</h4>
+            <p>{SHOP.address[lang]}</p>
             <p>{SHOP.phone}</p>
-            <Link href="/admin">Staff Login</Link>
           </div>
         </div>
-        <div className="footer-bottom">&copy; {year} {SHOP.name} Barbershop. All rights reserved.</div>
+        <div className="footer-bottom">
+          &copy; {year} guybarber. {t.footer.rights}
+        </div>
       </div>
     </footer>
   );

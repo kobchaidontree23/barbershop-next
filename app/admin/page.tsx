@@ -1,11 +1,17 @@
 'use client';
 
-import Link from 'next/link';
 import { useState, useCallback } from 'react';
 import { money } from '@/lib/data';
 import type { Booking, BookingStatus } from '@/lib/types';
 
 const today = () => new Date().toISOString().split('T')[0];
+
+const fmtTimestamp = (iso: string) =>
+  new Date(iso).toLocaleString('en-GB', {
+    timeZone: 'Asia/Bangkok',
+    day: '2-digit', month: 'short', year: 'numeric',
+    hour: '2-digit', minute: '2-digit',
+  });
 
 export default function Admin() {
   const [authed, setAuthed] = useState(false);
@@ -56,26 +62,25 @@ export default function Admin() {
 
   if (!authed) {
     return (
-      <section className="section">
+      <section className="section" style={{ minHeight: '60vh', display: 'flex', alignItems: 'center' }}>
         <div className="container">
-          <div className="card" style={{ maxWidth: 400, margin: '40px auto' }}>
-            <p className="eyebrow">Staff only</p>
-            <h2 className="section-title" style={{ marginBottom: 20 }}>Dashboard Login</h2>
+          <div className="card" style={{ maxWidth: 400, margin: '0 auto', padding: 36 }}>
+            <div className="brand" style={{ marginBottom: 6 }}>guy<span>barber</span></div>
+            <p className="muted" style={{ fontSize: '.88rem', marginBottom: 24 }}>
+              Administration console. Authorized staff only.
+            </p>
             <div className="field" style={{ marginBottom: 16 }}>
               <label>Password</label>
               <input
                 type="password"
-                placeholder="Enter password"
+                autoComplete="current-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && login()}
               />
             </div>
-            <button className="btn btn-primary btn-block" onClick={login}>Log In</button>
+            <button className="btn btn-primary btn-block" onClick={login}>Sign In</button>
             {loginError && <div className="notice notice-err" style={{ marginTop: 12 }}>Incorrect password.</div>}
-            <p className="muted mt-2" style={{ fontSize: '.8rem', textAlign: 'center' }}>
-              Demo password: <strong>admin123</strong>
-            </p>
           </div>
         </div>
       </section>
@@ -93,13 +98,12 @@ export default function Admin() {
       <div className="container">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 16, marginBottom: 28 }}>
           <div>
-            <p className="eyebrow">Dashboard</p>
+            <p className="eyebrow">guybarber · Administration</p>
             <h1 className="section-title" style={{ margin: 0 }}>Bookings</h1>
           </div>
           <div style={{ display: 'flex', gap: 10 }}>
-            <button className="btn btn-ghost" onClick={load}>↻ Refresh</button>
-            <button className="btn btn-ghost" onClick={logout}>Log out</button>
-            <Link href="/" className="btn btn-ghost">← Site</Link>
+            <button className="btn btn-ghost" onClick={load}>Refresh</button>
+            <button className="btn btn-ghost" onClick={logout}>Sign Out</button>
           </div>
         </div>
 
@@ -114,13 +118,13 @@ export default function Admin() {
           <table>
             <thead>
               <tr>
-                <th>Date / Time</th><th>Customer</th><th>Service</th><th>Barber</th>
-                <th>Price</th><th>Status</th><th>Ref</th><th>Actions</th>
+                <th>Appointment</th><th>Customer</th><th>Service</th><th>Barber</th>
+                <th>Price</th><th>Status</th><th>Booked at</th><th>Ref</th><th>Actions</th>
               </tr>
             </thead>
             <tbody>
               {bookings.length === 0 ? (
-                <tr><td colSpan={8} className="text-center muted" style={{ padding: 32 }}>No bookings yet.</td></tr>
+                <tr><td colSpan={9} className="text-center muted" style={{ padding: 32 }}>No bookings yet.</td></tr>
               ) : (
                 bookings.map((b) => (
                   <tr key={b.id}>
@@ -130,6 +134,7 @@ export default function Admin() {
                     <td>{b.barberName}</td>
                     <td>{money(b.price)}</td>
                     <td><span className={`badge badge-${b.status}`}>{b.status}</span></td>
+                    <td><span className="muted">{fmtTimestamp(b.createdAt)}</span></td>
                     <td>{b.id}</td>
                     <td style={{ display: 'flex', gap: 6 }}>
                       <button className="btn btn-ghost" style={{ padding: '6px 10px', fontSize: '.78rem' }} onClick={() => setStatus(b.id, 'confirmed')}>Confirm</button>
